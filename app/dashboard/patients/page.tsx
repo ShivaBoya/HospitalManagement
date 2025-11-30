@@ -1,12 +1,20 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { AuthGuard } from "@/components/auth-guard"
-import { DashboardLayout } from "@/components/dashboard-layout"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { useState } from "react";
+import { AuthGuard } from "@/components/auth-guard";
+import { DashboardLayout } from "@/components/dashboard-layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import type { Gender, BloodGroup, PatientType } from "@/lib/types";
+
 import {
   Dialog,
   DialogContent,
@@ -14,23 +22,49 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { mockPatients } from "@/lib/mock-data"
-import type { Patient } from "@/lib/types"
-import { PERMISSIONS } from "@/lib/permissions"
-import { UserPlus, Search, Eye, MoreVertical, Download, HeartPulse, Bed } from "@/components/icons"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { mockPatients } from "@/lib/mock-data";
+import type { Patient } from "@/lib/types";
+import { PERMISSIONS } from "@/lib/permissions";
+import {
+  UserPlus,
+  Search,
+  Eye,
+  MoreVertical,
+  Download,
+  HeartPulse,
+  Bed,
+} from "@/components/icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function PatientsPage() {
-  const [patients, setPatients] = useState<Patient[]>(mockPatients)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [patientTypeFilter, setPatientTypeFilter] = useState<string>("ALL")
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
-  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null)
+  const [patients, setPatients] = useState<Patient[]>(mockPatients);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [patientTypeFilter, setPatientTypeFilter] = useState<string>("ALL");
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
 
   const [newPatient, setNewPatient] = useState({
     firstName: "",
@@ -45,29 +79,30 @@ export default function PatientsPage() {
     emergencyContactName: "",
     patientType: "OPD",
     department: "",
-  })
+  });
 
   const filteredPatients = patients.filter((patient) => {
     const matchesSearch =
       patient.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       patient.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       patient.patientId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      patient.contact.includes(searchQuery)
+      patient.contact.includes(searchQuery);
 
-    const matchesType = patientTypeFilter === "ALL" || patient.patientType === patientTypeFilter
+    const matchesType =
+      patientTypeFilter === "ALL" || patient.patientType === patientTypeFilter;
 
-    return matchesSearch && matchesType
-  })
+    return matchesSearch && matchesType;
+  });
 
-  const opdPatients = filteredPatients.filter((p) => p.patientType === "OPD")
-  const ipdPatients = filteredPatients.filter((p) => p.patientType === "IPD")
+  const opdPatients = filteredPatients.filter((p) => p.patientType === "OPD");
+  const ipdPatients = filteredPatients.filter((p) => p.patientType === "IPD");
 
   const handleCreatePatient = () => {
-    const currentUser = JSON.parse(localStorage.getItem("user") || "{}")
-    const tenantId = currentUser.tenantId
+    const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+    const tenantId = currentUser.tenantId;
 
-    const nextSequence = patients.length + 1
-    const patientId = `patient-${tenantId}-${nextSequence}`
+    const nextSequence = patients.length + 1;
+    const patientId = `patient-${tenantId}-${nextSequence}`;
 
     const patient: Patient = {
       id: `patient-${Date.now()}`,
@@ -76,21 +111,21 @@ export default function PatientsPage() {
       firstName: newPatient.firstName,
       lastName: newPatient.lastName,
       dateOfBirth: new Date(newPatient.dateOfBirth),
-      gender: newPatient.gender,
-      bloodGroup: newPatient.bloodGroup,
+      gender: newPatient.gender as Gender,
+      bloodGroup: newPatient.bloodGroup as BloodGroup,
       address: newPatient.address,
       contact: newPatient.contact,
       email: newPatient.email,
       emergencyContact: newPatient.emergencyContact,
       emergencyContactName: newPatient.emergencyContactName,
-      patientType: newPatient.patientType,
+      patientType: newPatient.patientType as PatientType,
       department: newPatient.department,
       createdAt: new Date(),
       updatedAt: new Date(),
-    }
+    };
 
-    setPatients([...patients, patient])
-    setIsCreateDialogOpen(false)
+    setPatients([...patients, patient]);
+    setIsCreateDialogOpen(false);
     setNewPatient({
       firstName: "",
       lastName: "",
@@ -104,21 +139,24 @@ export default function PatientsPage() {
       emergencyContactName: "",
       patientType: "OPD",
       department: "",
-    })
-  }
+    });
+  };
 
   const calculateAge = (dateOfBirth: Date) => {
-    const today = new Date()
-    const birthDate = new Date(dateOfBirth)
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
 
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age--;
     }
 
-    return age
-  }
+    return age;
+  };
 
   const PatientTable = ({ patients }: { patients: Patient[] }) => (
     <div className="rounded-md border">
@@ -138,14 +176,19 @@ export default function PatientsPage() {
         <TableBody>
           {patients.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+              <TableCell
+                colSpan={8}
+                className="text-center text-muted-foreground py-8"
+              >
                 No patients found
               </TableCell>
             </TableRow>
           ) : (
             patients.map((patient) => (
               <TableRow key={patient.id}>
-                <TableCell className="font-mono text-sm">{patient.patientId}</TableCell>
+                <TableCell className="font-mono text-sm">
+                  {patient.patientId}
+                </TableCell>
                 <TableCell className="font-medium">
                   {patient.firstName} {patient.lastName}
                 </TableCell>
@@ -155,7 +198,9 @@ export default function PatientsPage() {
                 <TableCell>
                   <Badge variant="outline">{patient.bloodGroup}</Badge>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{patient.contact}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {patient.contact}
+                </TableCell>
                 <TableCell>{patient.department || "-"}</TableCell>
                 <TableCell>
                   <Badge
@@ -177,7 +222,9 @@ export default function PatientsPage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setSelectedPatient(patient)}>
+                      <DropdownMenuItem
+                        onClick={() => setSelectedPatient(patient)}
+                      >
                         <Eye className="mr-2 h-4 w-4" />
                         View Details
                       </DropdownMenuItem>
@@ -194,7 +241,7 @@ export default function PatientsPage() {
         </TableBody>
       </Table>
     </div>
-  )
+  );
 
   return (
     <AuthGuard requiredPermissions={[PERMISSIONS.PATIENT_READ]}>
@@ -202,10 +249,17 @@ export default function PatientsPage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">Patient Management</h1>
-              <p className="text-muted-foreground">Register and manage patient records</p>
+              <h1 className="text-3xl font-bold tracking-tight">
+                Patient Management
+              </h1>
+              <p className="text-muted-foreground">
+                Register and manage patient records
+              </p>
             </div>
-            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+            <Dialog
+              open={isCreateDialogOpen}
+              onOpenChange={setIsCreateDialogOpen}
+            >
               <DialogTrigger asChild>
                 <Button>
                   <UserPlus className="mr-2 h-4 w-4" />
@@ -215,7 +269,9 @@ export default function PatientsPage() {
               <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>Register New Patient</DialogTitle>
-                  <DialogDescription>Enter patient details to create a new medical record</DialogDescription>
+                  <DialogDescription>
+                    Enter patient details to create a new medical record
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -224,7 +280,12 @@ export default function PatientsPage() {
                       <Input
                         id="firstName"
                         value={newPatient.firstName}
-                        onChange={(e) => setNewPatient({ ...newPatient, firstName: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            firstName: e.target.value,
+                          })
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -232,7 +293,12 @@ export default function PatientsPage() {
                       <Input
                         id="lastName"
                         value={newPatient.lastName}
-                        onChange={(e) => setNewPatient({ ...newPatient, lastName: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            lastName: e.target.value,
+                          })
+                        }
                       />
                     </div>
                   </div>
@@ -244,14 +310,21 @@ export default function PatientsPage() {
                         id="dateOfBirth"
                         type="date"
                         value={newPatient.dateOfBirth}
-                        onChange={(e) => setNewPatient({ ...newPatient, dateOfBirth: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            dateOfBirth: e.target.value,
+                          })
+                        }
                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="gender">Gender</Label>
                       <Select
                         value={newPatient.gender}
-                        onValueChange={(value) => setNewPatient({ ...newPatient, gender: value })}
+                        onValueChange={(value) =>
+                          setNewPatient({ ...newPatient, gender: value })
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -267,13 +340,24 @@ export default function PatientsPage() {
                       <Label htmlFor="bloodGroup">Blood Group</Label>
                       <Select
                         value={newPatient.bloodGroup}
-                        onValueChange={(value) => setNewPatient({ ...newPatient, bloodGroup: value })}
+                        onValueChange={(value) =>
+                          setNewPatient({ ...newPatient, bloodGroup: value })
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => (
+                          {[
+                            "A+",
+                            "A-",
+                            "B+",
+                            "B-",
+                            "AB+",
+                            "AB-",
+                            "O+",
+                            "O-",
+                          ].map((bg) => (
                             <SelectItem key={bg} value={bg}>
                               {bg}
                             </SelectItem>
@@ -288,7 +372,12 @@ export default function PatientsPage() {
                     <Input
                       id="address"
                       value={newPatient.address}
-                      onChange={(e) => setNewPatient({ ...newPatient, address: e.target.value })}
+                      onChange={(e) =>
+                        setNewPatient({
+                          ...newPatient,
+                          address: e.target.value,
+                        })
+                      }
                     />
                   </div>
 
@@ -298,7 +387,12 @@ export default function PatientsPage() {
                       <Input
                         id="contact"
                         value={newPatient.contact}
-                        onChange={(e) => setNewPatient({ ...newPatient, contact: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            contact: e.target.value,
+                          })
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -307,26 +401,45 @@ export default function PatientsPage() {
                         id="email"
                         type="email"
                         value={newPatient.email}
-                        onChange={(e) => setNewPatient({ ...newPatient, email: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            email: e.target.value,
+                          })
+                        }
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="emergencyContactName">Emergency Contact Name</Label>
+                      <Label htmlFor="emergencyContactName">
+                        Emergency Contact Name
+                      </Label>
                       <Input
                         id="emergencyContactName"
                         value={newPatient.emergencyContactName}
-                        onChange={(e) => setNewPatient({ ...newPatient, emergencyContactName: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            emergencyContactName: e.target.value,
+                          })
+                        }
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="emergencyContact">Emergency Contact Number</Label>
+                      <Label htmlFor="emergencyContact">
+                        Emergency Contact Number
+                      </Label>
                       <Input
                         id="emergencyContact"
                         value={newPatient.emergencyContact}
-                        onChange={(e) => setNewPatient({ ...newPatient, emergencyContact: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            emergencyContact: e.target.value,
+                          })
+                        }
                       />
                     </div>
                   </div>
@@ -336,7 +449,9 @@ export default function PatientsPage() {
                       <Label htmlFor="patientType">Patient Type</Label>
                       <Select
                         value={newPatient.patientType}
-                        onValueChange={(value) => setNewPatient({ ...newPatient, patientType: value })}
+                        onValueChange={(value) =>
+                          setNewPatient({ ...newPatient, patientType: value })
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -352,17 +467,27 @@ export default function PatientsPage() {
                       <Input
                         id="department"
                         value={newPatient.department}
-                        onChange={(e) => setNewPatient({ ...newPatient, department: e.target.value })}
+                        onChange={(e) =>
+                          setNewPatient({
+                            ...newPatient,
+                            department: e.target.value,
+                          })
+                        }
                         placeholder="e.g., Cardiology"
                       />
                     </div>
                   </div>
                 </div>
                 <div className="flex justify-end gap-3">
-                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsCreateDialogOpen(false)}
+                  >
                     Cancel
                   </Button>
-                  <Button onClick={handleCreatePatient}>Register Patient</Button>
+                  <Button onClick={handleCreatePatient}>
+                    Register Patient
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -372,32 +497,44 @@ export default function PatientsPage() {
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Patients</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Patients
+                </CardTitle>
                 <HeartPulse className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{patients.length}</div>
-                <p className="text-xs text-muted-foreground">Active patient records</p>
+                <p className="text-xs text-muted-foreground">
+                  Active patient records
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">OPD Patients</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  OPD Patients
+                </CardTitle>
                 <HeartPulse className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{opdPatients.length}</div>
-                <p className="text-xs text-muted-foreground">Outpatient department</p>
+                <p className="text-xs text-muted-foreground">
+                  Outpatient department
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">IPD Patients</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  IPD Patients
+                </CardTitle>
                 <Bed className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{ipdPatients.length}</div>
-                <p className="text-xs text-muted-foreground">Inpatient department</p>
+                <p className="text-xs text-muted-foreground">
+                  Inpatient department
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -405,7 +542,9 @@ export default function PatientsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Patient Records</CardTitle>
-              <CardDescription>View and manage all patient information</CardDescription>
+              <CardDescription>
+                View and manage all patient information
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -419,7 +558,10 @@ export default function PatientsPage() {
                       className="pl-10"
                     />
                   </div>
-                  <Select value={patientTypeFilter} onValueChange={setPatientTypeFilter}>
+                  <Select
+                    value={patientTypeFilter}
+                    onValueChange={setPatientTypeFilter}
+                  >
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Filter by type" />
                     </SelectTrigger>
@@ -437,9 +579,15 @@ export default function PatientsPage() {
 
                 <Tabs defaultValue="all" className="space-y-4">
                   <TabsList>
-                    <TabsTrigger value="all">All Patients ({filteredPatients.length})</TabsTrigger>
-                    <TabsTrigger value="opd">OPD ({opdPatients.length})</TabsTrigger>
-                    <TabsTrigger value="ipd">IPD ({ipdPatients.length})</TabsTrigger>
+                    <TabsTrigger value="all">
+                      All Patients ({filteredPatients.length})
+                    </TabsTrigger>
+                    <TabsTrigger value="opd">
+                      OPD ({opdPatients.length})
+                    </TabsTrigger>
+                    <TabsTrigger value="ipd">
+                      IPD ({ipdPatients.length})
+                    </TabsTrigger>
                   </TabsList>
                   <TabsContent value="all">
                     <PatientTable patients={filteredPatients} />
@@ -458,54 +606,95 @@ export default function PatientsPage() {
 
         {/* Patient Details Dialog */}
         {selectedPatient && (
-          <Dialog open={!!selectedPatient} onOpenChange={() => setSelectedPatient(null)}>
+          <Dialog
+            open={!!selectedPatient}
+            onOpenChange={() => setSelectedPatient(null)}
+          >
             <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Patient Details</DialogTitle>
                 <DialogDescription>
-                  Complete information for {selectedPatient.firstName} {selectedPatient.lastName}
+                  Complete information for {selectedPatient.firstName}{" "}
+                  {selectedPatient.lastName}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-xs text-muted-foreground">Patient ID</Label>
-                    <p className="font-mono text-sm font-medium">{selectedPatient.patientId}</p>
-                  </div>
-                  <div>
-                    <Label className="text-xs text-muted-foreground">Patient Type</Label>
-                    <p className="text-sm font-medium">{selectedPatient.patientType}</p>
-                  </div>
-                  <div>
-                    <Label className="text-xs text-muted-foreground">Age / Gender</Label>
-                    <p className="text-sm font-medium">
-                      {calculateAge(selectedPatient.dateOfBirth)} Years / {selectedPatient.gender}
+                    <Label className="text-xs text-muted-foreground">
+                      Patient ID
+                    </Label>
+                    <p className="font-mono text-sm font-medium">
+                      {selectedPatient.patientId}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground">Blood Group</Label>
-                    <p className="text-sm font-medium">{selectedPatient.bloodGroup}</p>
+                    <Label className="text-xs text-muted-foreground">
+                      Patient Type
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.patientType}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground">Contact</Label>
-                    <p className="text-sm font-medium">{selectedPatient.contact}</p>
+                    <Label className="text-xs text-muted-foreground">
+                      Age / Gender
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {calculateAge(selectedPatient.dateOfBirth)} Years /{" "}
+                      {selectedPatient.gender}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground">Email</Label>
-                    <p className="text-sm font-medium">{selectedPatient.email || "-"}</p>
+                    <Label className="text-xs text-muted-foreground">
+                      Blood Group
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.bloodGroup}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">
+                      Contact
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.contact}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">
+                      Email
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.email || "-"}
+                    </p>
                   </div>
                   <div className="col-span-2">
-                    <Label className="text-xs text-muted-foreground">Address</Label>
-                    <p className="text-sm font-medium">{selectedPatient.address}</p>
+                    <Label className="text-xs text-muted-foreground">
+                      Address
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.address}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground">Emergency Contact</Label>
-                    <p className="text-sm font-medium">{selectedPatient.emergencyContactName}</p>
-                    <p className="text-xs text-muted-foreground">{selectedPatient.emergencyContact}</p>
+                    <Label className="text-xs text-muted-foreground">
+                      Emergency Contact
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.emergencyContactName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {selectedPatient.emergencyContact}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground">Department</Label>
-                    <p className="text-sm font-medium">{selectedPatient.department || "-"}</p>
+                    <Label className="text-xs text-muted-foreground">
+                      Department
+                    </Label>
+                    <p className="text-sm font-medium">
+                      {selectedPatient.department || "-"}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -514,5 +703,5 @@ export default function PatientsPage() {
         )}
       </DashboardLayout>
     </AuthGuard>
-  )
+  );
 }
